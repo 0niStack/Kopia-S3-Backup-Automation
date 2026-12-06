@@ -1,0 +1,33 @@
+services:
+  kopia:
+    image: kopia/kopia:${KOPIA_VERSION}
+    container_name: kopia
+    hostname: ${KOPIA_HOSTNAME}          # stable snapshot identity (user@host)
+    restart: unless-stopped
+    # No privileged / SYS_ADMIN / FUSE: not needed for backup + restore.
+    # (Only add them back if you want `kopia mount` of snapshots.)
+    command:
+      - server
+      - start
+      - --address=0.0.0.0:51515
+      - --tls-generate-cert            # HTTPS with a self-signed cert
+    environment:
+      KOPIA_PASSWORD: ${KOPIA_PASSWORD}                # repository encryption password
+      KOPIA_SERVER_USERNAME: ${KOPIA_SERVER_USERNAME}  # web UI login
+      KOPIA_SERVER_PASSWORD: ${KOPIA_SERVER_PASSWORD}
+      TZ: ${TZ}
+    ports:
+      - "${UI_BIND}:51515:51515"       # 127.0.0.1 by default; use SSH tunnel / proxy
+    volumes:
+      - config:/app/config
+      - cache:/app/cache
+      - logs:/app/logs
+      - ${BACKUP_HOME}:/data/home:ro
+      - ${DOCKER_VOLUMES}:/data/docker-volumes:ro
+      - ${DUMPS_DIR}:/data/dumps:ro
+      - ${RESTORE_DIR}:/restore
+
+volumes:
+  config:
+  cache:
+  logs:

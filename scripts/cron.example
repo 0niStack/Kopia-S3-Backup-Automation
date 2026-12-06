@@ -1,0 +1,3 @@
+# /etc/cron.d/kopia-backup  (adjust the path)
+# Dump DBs at 01:30; Kopia's own policy snapshots at 02:00 (SNAPSHOT_TIME).
+30 1 * * * root /opt/kopia-s3-backup/scripts/mysql-dump.sh >> /var/log/kopia-dump.log 2>&1
